@@ -1,0 +1,16 @@
+/src/bin/
+/src/obj/
+/src/oh-my-posh.exe
+/build/
+/outputs/
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.log
+*.idsig
+*.user
+.env*
+.vs/
+phone.dat
+project.txt
