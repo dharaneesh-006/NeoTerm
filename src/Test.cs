@@ -36,7 +36,13 @@ class Entry {
         ApplicationConfiguration.Initialize();
 #if !CHECK
         if(args.Contains("--loopback")){new Desk(args).Loopback();return;}
-        Application.Run(new Desk(args));
+        if(args.Contains("--connections")){new Desk(args).CheckConnections();return;}
+        using var single=new Mutex(true,@"Local\NeoTermDesktop",out bool first);
+        using var activate=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\NeoTermRestore");
+        if(!first){activate.Set();return;}
+        using var desk=new Desk(args);
+        var watcher=ThreadPool.RegisterWaitForSingleObject(activate,(_,_)=>desk.RestoreWindow(),null,-1,false);
+        try{Application.Run(desk);}finally{watcher.Unregister(null);}
 #endif
     }
 }

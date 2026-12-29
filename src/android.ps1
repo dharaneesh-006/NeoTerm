@@ -24,13 +24,13 @@ Get-ChildItem build\classes -Recurse -Filter *.class | ForEach-Object {
 CheckExit
 & "$env:JAVA_HOME\bin\java.exe" -cp "$b\lib\d8.jar" com.android.tools.r8.D8 --min-api 28 --lib $j --output build build\app.jar
 CheckExit
-& "$b\aapt.exe" package -f -M "$PSScriptRoot\AndroidManifest.xml" -I $j -F build\base.apk
+& "$b\aapt.exe" package -f -S "$PSScriptRoot\res" -M "$PSScriptRoot\AndroidManifest.xml" -I $j -F build\base.apk
 CheckExit
 Push-Location build
 try { & "$b\aapt.exe" add base.apk classes.dex; CheckExit } finally {Pop-Location}
 & "$b\zipalign.exe" -f 4 build\base.apk build\aligned.apk
 CheckExit
-& "$env:JAVA_HOME\bin\java.exe" -jar "$b\lib\apksigner.jar" sign --ks build\local.p12 --ks-pass env:NEOTERM_SIGN_PASS --out outputs\NeoTerm-0.3.apk build\aligned.apk
+& "$env:JAVA_HOME\bin\java.exe" -jar "$b\lib\apksigner.jar" sign --ks build\local.p12 --ks-pass env:NEOTERM_SIGN_PASS --out outputs\NeoTerm-0.4.apk build\aligned.apk
 CheckExit
-& "$env:JAVA_HOME\bin\java.exe" -jar "$b\lib\apksigner.jar" verify --verbose outputs\NeoTerm-0.3.apk
+& "$env:JAVA_HOME\bin\java.exe" -jar "$b\lib\apksigner.jar" verify --verbose outputs\NeoTerm-0.4.apk
 CheckExit

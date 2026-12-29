@@ -70,9 +70,13 @@ public class DisplayActivity extends Activity {
         form=new ScrollView(this);form.setBackgroundColor(0xff090f12);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(26),dp(28),dp(26),dp(28));form.addView(root);
-        label(root,">_   NEOTERM",17,mint).setTypeface(Typeface.MONOSPACE,1);
+        LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView icon=new ImageView(this);icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+        brand.addView(icon,dp(54),dp(54));
+        label(brand,"  NeoTerm",24,mint).setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(brand);
         label(root,"Pair your laptop",30,-1);
-        label(root,"Start NeoTerm on Windows while connected to this phone’s hotspot.",16,0xffbbc9ce);
+        label(root,"Turn on your hotspot and connect the laptop, or join the same Wi-Fi. Click Start in NeoTerm on Windows.",16,0xffbbc9ce);
         label(root,"Laptop IPv4",14,mint);
         address=input(root,"192.168.43.10");
         address.setText(getPreferences(0).getString("ip",""));
@@ -109,10 +113,13 @@ public class DisplayActivity extends Activity {
         final String pair=resume?saved:null;
         final boolean want=remember.isChecked();
         final String[] fingerprint=new String[1];
-        if(!android.util.Patterns.IP_ADDRESS.matcher(host).matches()||!resume&&!key.matches("[A-F0-9]{24}")){
-            status.setText("Check the laptop IP and all 24 characters.");return;
+        if(!android.util.Patterns.IP_ADDRESS.matcher(host).matches()||host.contains(":")||host.startsWith("127.")||host.startsWith("0.")||host.startsWith("169.254.")){
+            status.setText("Enter the laptop IPv4 address shown in NeoTerm on Windows.");return;
         }
-        join.setEnabled(false);status.setText("Connecting…");
+        if(!resume&&!key.matches("[A-F0-9]{24}")){
+            status.setText("Enter the 24-character code shown on Windows.");return;
+        }
+        join.setEnabled(false);status.setText("Connecting… Press Back to cancel.");
         int id=++epoch;
         getPreferences(0).edit().putString("ip",host).apply();
         Screen screen=new Screen();
@@ -178,7 +185,13 @@ public class DisplayActivity extends Activity {
                     }
                 }
             }catch(Exception error){
-                runOnUiThread(()->{if(id==epoch)stop(showing?"Link lost. Tap Connect to resume.":"Check the IP and pairing. If reset, forget both devices and pair again.");});
+                String message;
+                if(error instanceof SSLHandshakeException)message="Laptop identity or code mismatch. Check the address and code before pairing again.";
+                else if(error instanceof ConnectException)message="Laptop not listening. Click Start on Windows and confirm the selected IP.";
+                else if(error instanceof SocketTimeoutException || error instanceof NoRouteToHostException || error instanceof SocketException)
+                    message="Laptop unreachable. Check the hotspot, laptop Wi-Fi address and firewall, then retry.";
+                else message="Pairing failed. Check the code. If the saved pair was reset, forget it on both devices.";
+                runOnUiThread(()->{if(id==epoch)stop(showing?"Disconnected. Rejoin the same network, check the IP and tap Connect.":message);});
             }
             finally{if(screen.writer!=null)screen.writer.quit();}
         }).start();

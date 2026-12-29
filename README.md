@@ -13,19 +13,42 @@
 
 ## Get started
 
-| Platform | Download v0.3 | Requirements |
-| --- | --- | --- |
-| Laptop | [Windows companion](dist/NeoTerm-Windows-0.3.zip?raw=true) | Windows 11 x64 and [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) |
-| Phone | [Android APK](dist/NeoTerm-0.3.apk?raw=true) | Android 9 or newer |
+<img src="src/res/drawable-nodpi/neoterm.png" width="68" align="right" alt="NeoTerm app icon">
 
-[SHA-256 checksums](dist/SHA256SUMS) · [Release notes](CHANGELOG.md)
+### Version 0.4.0
+
+Install the [.NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) if you don’t have it yet.
+
+| Platform | Download | Choose this for |
+| --- | --- | --- |
+| Windows 11 x64 | [NeoTerm Setup](https://github.com/dharaneesh-006/NeoTerm/releases/download/v0.4.0/NeoTerm-Setup-0.4.0-x64.msi) | Start menu, Windows Search and Installed apps |
+| Android 9+ | [Android APK](https://github.com/dharaneesh-006/NeoTerm/releases/download/v0.4.0/NeoTerm-0.4.apk) | Landscape companion display |
+| Windows portable | [Portable ZIP](https://github.com/dharaneesh-006/NeoTerm/releases/download/v0.4.0/NeoTerm-Windows-0.4.zip) | Running from a folder without installation |
+
+[SHA-256 checksums](https://github.com/dharaneesh-006/NeoTerm/releases/download/v0.4.0/SHA256SUMS) · [Release notes](CHANGELOG.md)
+
+The Windows installer is unsigned. Download it from this repository and check its hash against the release checksum. The APK keeps the existing Android signing identity.
 
 1. **Join the same network.** Your phone’s hotspot works. Start with a trusted network that allows devices to reach each other.
-2. **Start the companion.** Extract the entire ZIP, launch `NeoTerm.exe`, select your Zed project and the laptop's Wi-Fi IPv4 address. For future connections, select **Remember this phone** before clicking **Start**.
+2. **Start the companion.** Run the MSI, search for **NeoTerm** in Start, then select your Zed project and the laptop's Wi-Fi IPv4 address. For future connections, select **Remember this phone** before clicking **Start**.
 3. **Connect the display.** Install the APK, enter the laptop IP and pairing code, select **Remember this laptop**, then tap **Connect display**. Rotate the phone to landscape if needed.
 4. **Try the terminal.** Focus Zed, press **Ctrl + Alt + T** and wait for the mint **PHONE INPUT** strip. Type `1..65 | ForEach-Object { echo LINE-$_ }` to try scrolling. Press **Esc** to resume editing.
 
-On your next connection, start the Windows companion and confirm the IP on Android. Leave the pairing code blank. If you already paired both devices in v0.2, install the APK over the old version and start the new companion after closing the old one.
+On your next connection, start the Windows companion and confirm the IP on Android. Leave the pairing code blank. If you already paired both devices in v0.2 or v0.3, install the APK over the old version and start the new companion after closing the old one.
+
+## When the connection changes
+
+| Windows status | What to do |
+| --- | --- |
+| Offline | Turn on the hotspot and use **Wi-Fi settings**. The app watches for new addresses. Zed’s local shortcut is available. |
+| LAN only | Use a wired address reachable from the phone or connect to Wi-Fi. |
+| Ready | Confirm the phone and laptop share a network. Pick the correct address and click **Start**. |
+| Waiting | Check the displayed address on Android, then tap **Connect display**. |
+| Connected | Minimize to the tray. Double-click the tray icon or open NeoTerm from Start again to restore it. |
+
+An available Wi-Fi address cannot prove your phone is reachable. If the selected adapter disappears, NeoTerm stops listening, releases input and keeps PowerShell open. Rejoin the network, click **Start** and confirm the new IP on Android. If only the phone disconnects, reconnect from the phone. **Stop** pauses the listener. **Exit** ends the shell.
+
+To remove the installed app, open Windows Settings → Apps → Installed apps → NeoTerm → Uninstall. Forget the phone before uninstalling if you want to revoke the pairing. The per-user preferences in `%LOCALAPPDATA%\NeoTerm` are kept across upgrades.
 
 ## Controls
 
@@ -93,6 +116,16 @@ try {
 
 Keep `build/local.p12` private and backed up. A self-signed build cannot replace an APK signed by a different key.
 
+### Package the Windows installer
+
+Use the WiX 3.14.1 binaries with the UI and Util extensions. From the repository root, run the following with your WiX tools folder.
+
+```powershell
+.\installer\build.ps1 -Wix C:\Tools\wix314 -Bin outputs\windows
+```
+
+The per-user installer registers a shortcut under Programs, installs into the local user profile by default and supports major upgrades. There is no Windows startup task.
+
 ### Run the checks
 
 ```powershell
@@ -100,6 +133,8 @@ Start-Process .\outputs\windows\NeoTerm.exe -ArgumentList '--test' -Wait
 Start-Process .\outputs\windows\NeoTerm.exe -ArgumentList '--loopback' -Wait
 Get-Content .\outputs\windows\test.log, .\outputs\windows\link.log
 ```
+
+Run `NeoTerm.exe --connections` to simulate adapter changes and check `connections.log`. This test temporarily binds loopback TCP 48765. Stop the normal listener first.
 
 The checks exercise folder restoration, PowerShell input, idle frames, TLS pairing, rejection of an unknown credential, reconnection and scrolling. The loopback test uses a disposable pairing. Test hotkeys, gestures and orientation on physical devices before distributing a new build.
 

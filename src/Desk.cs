@@ -31,33 +31,40 @@ partial class Desk:Form {
     X509Certificate2 cert;
     string secret;
     public Desk(string[] args){
-        Text="NeoTerm   /   Windows 0.3";ClientSize=new(510,485);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
-        BackColor=Color.FromArgb(14,21,26);ForeColor=Color.WhiteSmoke;Font=new("Segoe UI",10);
-        void add(Control v,int y,int w=454,int h=28,int x=28){
+        AutoScaleMode=AutoScaleMode.Dpi;
+        AutoScaleDimensions=new SizeF(96,96);
+        StartPosition=FormStartPosition.CenterScreen;
+        Text="NeoTerm";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        ClientSize=new(540,538);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
+        BackColor=Color.FromArgb(7,19,29);ForeColor=Color.WhiteSmoke;Font=new("Segoe UI",10);
+        var muted=Color.FromArgb(174,194,209);
+        void add(Control v,int y,int w=480,int h=28,int x=30){
             v.SetBounds(x,y,w,h);Controls.Add(v);
-            if(v is Button){v.BackColor=Color.Aquamarine;v.ForeColor=Color.Black;}
+            if(v is Button btn){
+                btn.FlatStyle=FlatStyle.Flat;btn.FlatAppearance.BorderSize=0;btn.Cursor=Cursors.Hand;
+                btn.BackColor=Color.FromArgb(27,48,63);btn.ForeColor=Color.WhiteSmoke;
+                if(btn==start){btn.BackColor=Color.Aquamarine;btn.ForeColor=BackColor;btn.Font=new Font(Font,FontStyle.Bold);}
+            }
+            if(v is Label lbl)lbl.UseMnemonic=false;
         }
-        add(new Label{Text=">_  NeoTerm",Font=new("Consolas",21,FontStyle.Bold),ForeColor=Color.Aquamarine},22,430,45);
-        add(new Label{Text="Project folder   /   use the same folder as Zed"},77);
-        add(folder,105,358);
+        add(new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom},22,50,50);
+        add(new Label{Text="NeoTerm",Font=new("Segoe UI",19,FontStyle.Bold)},27,210,45,86);
+        state.Font=new Font("Consolas",11,FontStyle.Bold);add(state,32,195,30,315);
+        add(new Label{Text="Project folder",ForeColor=muted},89);
+        add(folder,115,367);add(browse,111,104,34,406);
         folder.Text=ProjectFolder.Restore(args);
-        Button browse=new(){Text="Browse"};add(browse,103,88,30,394);
-        browse.Click+=(_,_)=>{using FolderBrowserDialog d=new();if(d.ShowDialog()==DialogResult.OK)folder.Text=d.SelectedPath;};
-        add(new Label{Text="Laptop address on your phone’s hotspot"},150);
-        add(ip,177,278);add(start,175,165,31,317);
-        foreach(var net in NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up).OrderByDescending(n=>n.NetworkInterfaceType==NetworkInterfaceType.Wireless80211))
-            foreach(var a in net.GetIPProperties().UnicastAddresses.Where(a=>a.Address.AddressFamily==AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address)))ip.Items.Add(a.Address);
-        if(ip.Items.Count>0)ip.SelectedIndex=0;
+        browse.Click+=(_,_)=>{using FolderBrowserDialog d=new(){InitialDirectory=folder.Text};if(d.ShowDialog()==DialogResult.OK)folder.Text=d.SelectedPath;};
+        add(new Label{Text="Laptop IPv4 address",ForeColor=muted},163);
+        add(ip,190,367);add(refresh,186,104,34,406);
+        add(remember,227,257,34);add(wifi,227,151,34,359);
+        add(start,275,480,42);
         pin.Font=new("Consolas",15,FontStyle.Bold);pin.ForeColor=Color.Aquamarine;
-        add(pin,229,460,36);add(status,276,455,66);
-        status.Text="Open NeoTerm on your phone and enter the address and code after starting pairing.";
-        add(new Label{Text="Ctrl + Alt + T     Switch keyboard / toggle Zed terminal\r\nEsc                     Return to editor",ForeColor=Color.Silver},354,455,60);
-        add(remember,418,265,34);add(forget,418,165,34,317);
+        pin.TextAlign=ContentAlignment.MiddleCenter;add(pin,327,480,34);
+        add(status,371,480,68);
+        add(new Label{Text="Ctrl + Alt + T    Switch terminal\r\nEsc                    Return to editor",ForeColor=muted},458,305,55);
+        add(forget,461,151,36,359);
         forget.Enabled=File.Exists(storage);
-        if(forget.Enabled){
-            remember.Checked=true;remember.Enabled=false;
-            status.Text="Saved phone. Select your project and click Start. Use the IP on your phone, leaving the code blank.";
-        }
+        if(forget.Enabled){remember.Checked=true;remember.Enabled=false;}
         forget.Click+=(_,_)=>{
             if(MessageBox.Show("Remove the saved phone and close NeoTerm? Running shell processes will stop.","Forget phone",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
             try{lock(gate){File.Delete(storage);closing=true;paired=null;}Close();}
@@ -83,31 +90,22 @@ partial class Desk:Form {
         };
         prompt.Deactivate+=(_,_)=>Release(false);
         prompt.FormClosing+=(_,e)=>{if(!closing){e.Cancel=true;Release(true);}};
-        Shown+=(_,_)=>{if(!RegisterHotKey(Handle,1,0x4003,84)){MessageBox.Show("Ctrl + Alt + T is already registered. Close the other shortcut first.");Close();}};
-        start.Click+=(_,_)=>{
-            try{
-                if(ip.SelectedItem==null||!Directory.Exists(folder.Text))throw new Exception("Check the network and project folder.");
-                persist=remember.Checked;
-                LoadPair();
-                if(paired==null){
-                var request=new CertificateRequest("CN=NeoTerm",rsa,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
-                cert=request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5),DateTimeOffset.UtcNow.AddYears(5));
-                cert=X509CertificateLoader.LoadPkcs12(cert.Export(X509ContentType.Pfx),null,X509KeyStorageFlags.Exportable);
-                secret=Convert.ToHexString(RandomNumberGenerator.GetBytes(4));
-                }
-                string token=Convert.ToHexString(SHA256.HashData(cert.RawData))[..16]+secret;
-                listener=new TcpListener((IPAddress)ip.SelectedItem,48765);listener.Start(2);
-                folder.Text=Path.GetFullPath(folder.Text);
-                bool savedFolder=ProjectFolder.Save(folder.Text);
-                remember.Enabled=false;pin.Text=paired!=null?"Saved phone  /  IP only":string.Join(" ",token.Chunk(4).Select(x=>new string(x)));
-                start.Enabled=browse.Enabled=ip.Enabled=folder.Enabled=false;
-                status.Text=paired!=null?"Waiting for your saved phone.":"Waiting for phone. Keep this code private.";
-                if(!savedFolder)status.Text+=" Could not save the project folder.";
-                Task.Run(Serve);
-            }catch(Exception e){status.Text=e.Message;}
+        Shown+=(_,_)=>{
+            if(!RegisterHotKey(Handle,1,0x4003,84)){
+                MessageBox.Show("Ctrl + Alt + T is already in use. Check the NeoTerm tray icon or close the application using this shortcut.","NeoTerm");Close();return;
+            }
+            Watch();
         };
-        FormClosing+=(_,_)=>{closing=true;StopWheel();listener?.Stop();client?.Close();wake.Set();shell.Close();};
+        start.Click+=(_,_)=>Listen();
+        FormClosing+=(_,e)=>{
+            if(!closing&&started&&shell.child!=null&&!shell.child.HasExited&&e.CloseReason==CloseReason.UserClosing&&
+               MessageBox.Show("Exit NeoTerm and end the running PowerShell session? Minimize instead to keep it open.","NeoTerm",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){
+                e.Cancel=true;return;
+            }
+            closing=true;Unwatch();StopWheel();listener?.Stop();client?.Close();wake.Set();shell.Close();
+        };
     }
+    internal void RestoreWindow()=>Post(ShowDesk);
     void Release(bool restore){
         if(!typing)return;
         typing=false;StopWheel();prompt.Hide();wake.Set();

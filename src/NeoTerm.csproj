@@ -5,7 +5,8 @@
     <OutputType>WinExe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <DebugType>none</DebugType>
-    <Version>0.3.0</Version>
+    <ApplicationIcon>NeoTerm.ico</ApplicationIcon>
+    <Version>0.4.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Prompt.ps1" />

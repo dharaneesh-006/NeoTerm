@@ -3,9 +3,9 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 partial class Desk {
     void Serve(){
-        while(!closing){
+        while(!closing&&!stopping){
             try{
-                using var c=listener.AcceptTcpClient();client=c;
+                using var c=listener.AcceptTcpClient();client=c;if(stopping||closing)return;
                 c.NoDelay=true;c.ReceiveTimeout=4500;c.SendTimeout=3000;
                 using var s=new SslStream(c.GetStream());
                 s.AuthenticateAsServer(cert);
@@ -13,7 +13,7 @@ partial class Desk {
                 c.ReceiveTimeout=0;
                 shell.Live();
                 connected=true;
-                BeginInvoke(()=>{if(paired!=null){forget.Enabled=true;pin.Text="Saved phone  /  IP only";}
+                Post(()=>{if(stopping||!connected)return;SetState("CONNECTED",Color.Aquamarine);if(paired!=null){forget.Enabled=true;pin.Text="Saved phone  /  IP only";}
                 status.Text="Connected. Use Ctrl + Alt + T in Zed to start PowerShell.";WindowState=FormWindowState.Minimized;});
                 byte[] b=new byte[6000];bool first=true;
                 long ping=0,deadline=0;int delay=25;
@@ -24,7 +24,7 @@ partial class Desk {
                 }
                 var incoming=Receive();
                 bool requested=false;
-                while(!closing){
+                while(!closing&&!stopping){
                     if(incoming.IsCompleted){
                         int count=incoming.GetAwaiter().GetResult();
                         if(count==0)break;
@@ -55,7 +55,7 @@ partial class Desk {
             catch(Exception){return;}
             finally{
                 connected=false;probe=0;reply?.TrySetResult(false);
-                if(!closing&&IsHandleCreated)BeginInvoke(()=>{Release(true);status.Text=paired!=null?"Waiting for your saved phone. Enter IP only.":"Waiting for phone. Reconnect using the same code.";});
+                if(!closing&&!stopping)Post(()=>{if(stopping||bound==null||connected)return;Release(true);SetState("WAITING",Color.LightSkyBlue);status.Text=paired!=null?"Waiting for your saved phone. Enter IP only.":"Waiting for phone. Reconnect using the same code.";});
             }
         }
     }
