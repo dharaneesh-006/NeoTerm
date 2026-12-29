@@ -2,10 +2,10 @@ using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 partial class Desk {
-    void Serve(){
+    async Task Serve(){
         while(!closing&&!stopping){
             try{
-                using var c=listener.AcceptTcpClient();client=c;if(stopping||closing)return;
+                using var c=await listener.AcceptTcpClientAsync().ConfigureAwait(false);client=c;if(stopping||closing)return;
                 c.NoDelay=true;c.ReceiveTimeout=4500;c.SendTimeout=3000;
                 using var s=new SslStream(c.GetStream());
                 s.AuthenticateAsServer(cert);

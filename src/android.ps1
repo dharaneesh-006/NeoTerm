@@ -30,7 +30,7 @@ Push-Location build
 try { & "$b\aapt.exe" add base.apk classes.dex; CheckExit } finally {Pop-Location}
 & "$b\zipalign.exe" -f 4 build\base.apk build\aligned.apk
 CheckExit
-& "$env:JAVA_HOME\bin\java.exe" -jar "$b\lib\apksigner.jar" sign --ks build\local.p12 --ks-pass env:NEOTERM_SIGN_PASS --out outputs\NeoTerm-0.4.apk build\aligned.apk
+& "$env:JAVA_HOME\bin\java.exe" -jar "$b\lib\apksigner.jar" sign --ks build\local.p12 --ks-pass env:NEOTERM_SIGN_PASS --out outputs\NeoTerm-1.0.apk build\aligned.apk
 CheckExit
-& "$env:JAVA_HOME\bin\java.exe" -jar "$b\lib\apksigner.jar" verify --verbose outputs\NeoTerm-0.4.apk
+& "$env:JAVA_HOME\bin\java.exe" -jar "$b\lib\apksigner.jar" verify --verbose outputs\NeoTerm-1.0.apk
 CheckExit

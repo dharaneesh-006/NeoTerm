@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="NeoTerm" Language="1033" Version="0.4.0" Manufacturer="Dharaneesh S P"
+  <Product Id="*" Name="NeoTerm" Language="1033" Version="1.0.0" Manufacturer="Dharaneesh S P"
            UpgradeCode="EA310ABF-1873-41A0-936C-319C366A1D7D">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of NeoTerm is already installed." />

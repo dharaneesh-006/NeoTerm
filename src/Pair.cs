@@ -6,7 +6,22 @@ partial class Desk {
     string storage=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"NeoTerm","phone.dat");
     byte[] paired;
     bool persist;
-    CheckBox remember=new(){Text="Remember this phone"};
+    // Windows normally dims disabled text. Keep the label legible on the dark panel.
+    sealed class PairingCheckBox : CheckBox {
+        protected override void OnPaint(PaintEventArgs e) {
+            if (Enabled) { base.OnPaint(e); return; }
+            var state = Checked
+                ? System.Windows.Forms.VisualStyles.CheckBoxState.CheckedDisabled
+                : System.Windows.Forms.VisualStyles.CheckBoxState.UncheckedDisabled;
+            var size = CheckBoxRenderer.GetGlyphSize(e.Graphics, state);
+            var point = new Point(0, (Height - size.Height) / 2);
+            CheckBoxRenderer.DrawCheckBox(e.Graphics, point, state);
+            int left = size.Width + LogicalToDeviceUnits(4);
+            TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(left, 0, Width-left, Height),
+                ForeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        }
+    }
+    readonly PairingCheckBox remember=new(){Text="Remember this phone", ForeColor=Color.White};
     Button forget=new(){Text="Forget phone"};
     private readonly object gate=new();
     void LoadPair(){

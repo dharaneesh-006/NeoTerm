@@ -92,12 +92,15 @@ partial class Desk {
             File.Exists(storage)?"Saved phone. Confirm both devices share a network, then click Start. Leave the phone’s code field blank.":
             "Join your phone’s hotspot, choose the matching laptop address and click Start to pair.";
     }
-    async void StopListening(bool lost){
+    void StopListening(bool lost){
         if(stopping||closing||bound==null)return;
         stopping=true;connected=false;Release(true);start.Enabled=false;
         SetState("STOPPING",Color.Silver);
         listener?.Stop();client?.Close();wake.Set();
-        if(service!=null)await service;
+        if(service==null||service.IsCompleted)FinishStop(lost);
+        else _=service.ContinueWith(_=>Post(()=>FinishStop(lost)),TaskScheduler.Default);
+    }
+    void FinishStop(bool lost){
         if(closing)return;
         listener=null;client=null;bound=null;stopping=false;
         pin.Text="";start.Text="Start";browse.Enabled=folder.Enabled=!started||shell.child.HasExited;
@@ -105,7 +108,7 @@ partial class Desk {
         RefreshLinks();
         if(lost){
             status.Text="Network changed. Join the hotspot, check the new address and click Start. PowerShell stays open.";
-            if(!Visible)tray.ShowBalloonTip(4000,"NeoTerm paused","Reconnect to your hotspot and reopen NeoTerm from the tray.",ToolTipIcon.Info);
+            if(!Visible && tray.Visible)tray.ShowBalloonTip(4000,"NeoTerm paused","Reconnect to your hotspot and reopen NeoTerm from the tray.",ToolTipIcon.Info);
         }else if(started)status.Text="Display paused. Click Start to reconnect to your running shell.";
     }
     void Listen(){

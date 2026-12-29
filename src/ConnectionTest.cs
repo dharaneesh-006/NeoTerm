@@ -15,6 +15,18 @@ partial class Desk
         try
         {
             _ = Handle;
+            bool enabledBefore = remember.Enabled;
+            foreach (bool enabled in new[]{true,false}) {
+                remember.Enabled = enabled;
+                using var image = new Bitmap(remember.Width, remember.Height);
+                remember.DrawToBitmap(image, remember.ClientRectangle);
+                int white = 0;
+                for (int x = remember.Width/5; x < image.Width; x++)
+                    for (int y = 0; y < image.Height; y++)
+                        if (image.GetPixel(x,y).ToArgb() == Color.White.ToArgb()) white++;
+                Check(white > 5, "white pairing text, enabled=" + enabled);
+            }
+            remember.Enabled = enabledBefore;
             Check(!Usable(IPAddress.Loopback) && !Usable(IPAddress.IPv6Loopback) &&
                 !Usable(IPAddress.Parse("169.254.9.2")) && !Usable(IPAddress.Any) &&
                 Usable(IPAddress.Parse("192.168.43.12")), "IPv4 filtering");
@@ -57,7 +69,7 @@ partial class Desk
             simulated=[wifiLink];RefreshLinks();Listen();
             Check(bound!=null,"restart after network change");
             simulated=[];RefreshLinks();WaitForStop();
-            Check(!start.Enabled && !connected && state.Text=="OFFLINE","loss of all adapters");
+            Check(!stopping && bound==null && !start.Enabled && !connected && state.Text=="OFFLINE",$"loss of all adapters (state={state.Text}, stopping={stopping}, enabled={start.Enabled}, connected={connected})");
             File.AppendAllText(path,"Complete");
         }
         catch(Exception e){File.AppendAllText(path,"FAIL "+e); Environment.ExitCode=1;}

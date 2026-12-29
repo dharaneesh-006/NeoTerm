@@ -83,7 +83,7 @@ public class DisplayActivity extends Activity {
         label(root,"Session code",14,mint);
         code=input(root,"6 groups of 4 characters");
         code.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.AllCaps()});
-        remember=new CheckBox(this);remember.setText("Remember this laptop");root.addView(remember);
+        remember=new CheckBox(this);remember.setTextColor(Color.WHITE);remember.setText("Remember this laptop");root.addView(remember);
         forget=new Button(this);forget.setText("Forget laptop");root.addView(forget);
         forget.setOnClickListener(v->{if(join.isEnabled()){
             getPreferences(0).edit().remove("pair").apply();code.setText("");updatePair();

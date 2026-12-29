@@ -15,17 +15,17 @@
 
 <img src="src/res/drawable-nodpi/neoterm.png" width="68" align="right" alt="NeoTerm app icon">
 
-### Version 0.4.0
+### NeoTerm 1.0.0 · First stable release
 
 Install the [.NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) if you don’t have it yet.
 
 | Platform | Download | Choose this for |
 | --- | --- | --- |
-| Windows 11 x64 | [NeoTerm Setup](https://github.com/dharaneesh-006/NeoTerm/releases/download/v0.4.0/NeoTerm-Setup-0.4.0-x64.msi) | Start menu, Windows Search and Installed apps |
-| Android 9+ | [Android APK](https://github.com/dharaneesh-006/NeoTerm/releases/download/v0.4.0/NeoTerm-0.4.apk) | Landscape companion display |
-| Windows portable | [Portable ZIP](https://github.com/dharaneesh-006/NeoTerm/releases/download/v0.4.0/NeoTerm-Windows-0.4.zip) | Running from a folder without installation |
+| Windows 11 x64 | [NeoTerm Setup](https://github.com/dharaneesh-006/NeoTerm/releases/download/v1.0.0/NeoTerm-Setup-1.0.0-x64.msi) | Start menu, Windows Search and Installed apps |
+| Android 9+ | [Android APK](https://github.com/dharaneesh-006/NeoTerm/releases/download/v1.0.0/NeoTerm-1.0.apk) | Landscape companion display |
+| Windows portable | [Portable ZIP](https://github.com/dharaneesh-006/NeoTerm/releases/download/v1.0.0/NeoTerm-Windows-1.0.zip) | Running from a folder without installation |
 
-[SHA-256 checksums](https://github.com/dharaneesh-006/NeoTerm/releases/download/v0.4.0/SHA256SUMS) · [Release notes](CHANGELOG.md)
+[SHA-256 checksums](https://github.com/dharaneesh-006/NeoTerm/releases/download/v1.0.0/SHA256SUMS) · [Release notes](CHANGELOG.md)
 
 The Windows installer is unsigned. Download it from this repository and check its hash against the release checksum. The APK keeps the existing Android signing identity.
 
@@ -34,7 +34,7 @@ The Windows installer is unsigned. Download it from this repository and check it
 3. **Connect the display.** Install the APK, enter the laptop IP and pairing code, select **Remember this laptop**, then tap **Connect display**. Rotate the phone to landscape if needed.
 4. **Try the terminal.** Focus Zed, press **Ctrl + Alt + T** and wait for the mint **PHONE INPUT** strip. Type `1..65 | ForEach-Object { echo LINE-$_ }` to try scrolling. Press **Esc** to resume editing.
 
-On your next connection, start the Windows companion and confirm the IP on Android. Leave the pairing code blank. If you already paired both devices in v0.2 or v0.3, install the APK over the old version and start the new companion after closing the old one.
+On your next connection, start the Windows companion and confirm the IP on Android. Leave the pairing code blank. If you already paired both devices in a preview version, install the APK over the old version and start the new companion after closing the old one.
 
 ## When the connection changes
 
